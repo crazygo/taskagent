@@ -8,6 +8,10 @@
 import type { EventBus } from '@core/event-bus';
 import type { AgentStartContext, AgentStartSinks, ExecutionHandle, RunnableAgent } from '../runtime/types.js';
 import { MessageAdapter } from '@execution/MessageAdapter.js';
+import { loadUserAgents } from '../runtime/userAgentLoader.js';
+import { convertPromptAgent, convertLoopAgent, convertSequentialAgent } from '../runtime/converters/index.js';
+import type { PromptAgentConfig, LoopAgentConfig, SequentialAgentConfig } from '../sdk/types.js';
+import { createRunAgentDependency } from '../runtime/agentExecutor.js';
 
 /**
  * Agent Factory - creates agent instances
@@ -142,3 +146,65 @@ export class AgentRegistry {
  * Global agent registry instance
  */
 export const globalAgentRegistry = new AgentRegistry();
+
+/**
+ * Register user-defined agents discovered under .askman/agents.
+ * Does not throw on failure; logs and continues.
+ */
+export async function registerUserAgents(cwd: string, eventBus?: EventBus): Promise<void> {
+    const modules = await loadUserAgents({ cwd });
+    if (!modules.length) return;
+
+    for (const mod of modules) {
+        try {
+            if (mod.type === 'prompt') {
+                const agent = convertPromptAgent(mod.id, mod.config as PromptAgentConfig);
+                globalAgentRegistry.register({
+                    id: mod.id,
+                    factory: async () => agent,
+                    description: agent.description,
+                    tags: ['user-defined'],
+                });
+                continue;
+            }
+
+            if (mod.type === 'loop') {
+                globalAgentRegistry.register({
+                    id: mod.id,
+                    description: (mod.config as LoopAgentConfig).description || (mod.config as LoopAgentConfig).name || mod.id,
+                    tags: ['user-defined'],
+                    factory: async () => ({
+                        id: mod.id,
+                        description: (mod.config as LoopAgentConfig).description || (mod.config as LoopAgentConfig).name || mod.id,
+                        start: (userInput: string, context: AgentStartContext, sinks: AgentStartSinks): ExecutionHandle => {
+                            const runAgent = createRunAgentDependency(globalAgentRegistry, context, eventBus);
+                            const loopAgent = convertLoopAgent(mod.id, mod.config as LoopAgentConfig, { runAgent });
+                            return loopAgent.start(userInput, context, sinks);
+                        },
+                    }),
+                });
+                continue;
+            }
+
+            if (mod.type === 'sequential') {
+                globalAgentRegistry.register({
+                    id: mod.id,
+                    description: (mod.config as SequentialAgentConfig).description || (mod.config as SequentialAgentConfig).name || mod.id,
+                    tags: ['user-defined'],
+                    factory: async () => ({
+                        id: mod.id,
+                        description: (mod.config as SequentialAgentConfig).description || (mod.config as SequentialAgentConfig).name || mod.id,
+                        start: (userInput: string, context: AgentStartContext, sinks: AgentStartSinks): ExecutionHandle => {
+                            const runAgent = createRunAgentDependency(globalAgentRegistry, context, eventBus);
+                            const seqAgent = convertSequentialAgent(mod.id, mod.config as SequentialAgentConfig, { runAgent });
+                            return seqAgent.start(userInput, context, sinks);
+                        },
+                    }),
+                });
+                continue;
+            }
+        } catch (error) {
+            console.error(`[AgentRegistry] Failed to register user agent ${mod.id}:`, error);
+        }
+    }
+}

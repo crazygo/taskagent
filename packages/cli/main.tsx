@@ -45,7 +45,7 @@ import { glossaryTabConfig } from '@tabs/configs/glossary';
 import { uiReviewTabConfig } from '@tabs/configs/ui-review';
 import { monitorTabConfig } from '@tabs/configs/monitor';
 import { getPresetOrDefault } from '@presets';
-import { globalAgentRegistry, registerAllAgents } from '@agents/registry';
+import { globalAgentRegistry, registerAllAgents, registerUserAgents } from '@agents/registry';
 import { EventBus } from '@core/event-bus';
 import { MessageStore } from './store/MessageStore.js';
 import { useMessageStoreTab } from './hooks/useMessageStoreTab.js';
@@ -424,6 +424,27 @@ const App = () => {
         addLog('[AgentRegistry] Re-registered agents with runtime dependencies');
         agentsRegisteredRef.current = true;
     }, [eventBus, tabExecutor]); // Remove startBackground, waitTask, cancelTask from dependencies
+
+    const userAgentsRegisteredRef = useRef(false);
+    useEffect(() => {
+        if (userAgentsRegisteredRef.current) {
+            return;
+        }
+        const workspacePath = bootstrapConfig?.workspacePath;
+        if (!workspacePath) {
+            addLog('[AgentRegistry] Skipping user agent load (no workspace path)');
+            return;
+        }
+        (async () => {
+            try {
+                await registerUserAgents(workspacePath, eventBus);
+                addLog('[AgentRegistry] User agents loaded');
+                userAgentsRegisteredRef.current = true;
+            } catch (error) {
+                console.error('[AgentRegistry] Failed to load user agents:', error);
+            }
+        })();
+    }, [bootstrapConfig?.workspacePath, eventBus]);
     const [positionalPromptWarning, setPositionalPromptWarning] = useState<string | null>(null);
 
     const automationRanRef = useRef(false);

@@ -14,3 +14,6 @@ export { createAgent as createDevHubAgent } from './devhub/index.js';
 
 // Agent types for external consumers
 export type { AgentStartContext, AgentStartSinks, RunnableAgent } from './runtime/types.js';
+
+// Script-based SDK
+export * from './sdk.js';
