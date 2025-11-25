@@ -43,6 +43,9 @@ storybook-static/
 .netlify/
 .docusaurus/
 
+# Corepack (package manager cache)
+.corepack/
+
 # Yarn (Berry / v2+)
 # Keep essential subfolders if present; ignore everything else
 .yarn/*
