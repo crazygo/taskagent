@@ -1,0 +1,13 @@
+{
+  "name": "@taskagent/llmapi",
+  "version": "0.0.1",
+  "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.7.1",
+    "openai": "^5.23.2",
+    "typescript": "^5.9.3"
+  }
+}

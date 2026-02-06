@@ -117,6 +117,7 @@ __metadata:
     ink-text-input: "npm:^6.0.0"
     js-yaml: "npm:^4.1.0"
     minimist: "npm:^1.2.8"
+    openai: "npm:^5.20.3"
     react: "npm:^19.2.0"
     tsup: "npm:^8.5.1"
     tsx: "npm:^4.20.6"
@@ -1234,6 +1235,16 @@ __metadata:
   dependencies:
     "@taskagent/agents": "workspace:*"
     "@taskagent/core": "workspace:*"
+  languageName: unknown
+  linkType: soft
+
+"@taskagent/llmapi@workspace:packages/llmapi":
+  version: 0.0.0-use.local
+  resolution: "@taskagent/llmapi@workspace:packages/llmapi"
+  dependencies:
+    "@types/node": "npm:^24.7.1"
+    openai: "npm:^5.23.2"
+    typescript: "npm:^5.9.3"
   languageName: unknown
   linkType: soft
 
@@ -2986,6 +2997,23 @@ __metadata:
   dependencies:
     mimic-fn: "npm:^2.1.0"
   checksum: 10c0/ffcef6fbb2692c3c40749f31ea2e22677a876daea92959b8a80b521d95cca7a668c884d8b2045d1d8ee7d56796aa405c405462af112a1477594cc63531baeb8f
+  languageName: node
+  linkType: hard
+
+"openai@npm:^5.20.3, openai@npm:^5.23.2":
+  version: 5.23.2
+  resolution: "openai@npm:5.23.2"
+  peerDependencies:
+    ws: ^8.18.0
+    zod: ^3.23.8
+  peerDependenciesMeta:
+    ws:
+      optional: true
+    zod:
+      optional: true
+  bin:
+    openai: bin/cli
+  checksum: 10c0/8ee37f37c64fd04a61622c4782d231e8f0245e2d85956d833e43d30946edbf07d5276cd74e09aa5d23006de8da43dad312246a9dd7ca6ca6d65d983fc976ffa6
   languageName: node
   linkType: hard
 
